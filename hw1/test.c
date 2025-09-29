@@ -43,6 +43,7 @@ void memtest(int power) {
     clflush(lineBufferCopy, size);
     
     for (long rep = 0; rep < REPEAT; rep++) {
+	// First operation
         clflush(lineBuffer, size);
         clflush(lineBufferCopy, size);
         asm volatile("mfence" ::: "memory");
@@ -54,9 +55,23 @@ void memtest(int power) {
         
         asm volatile("lfence" ::: "memory");
         end = rdtsc();
+        clock += (end - start);
+        printf("First: %" PRIu64 "\n", end - start);
+
+	// Identical second operation
+	clflush(lineBuffer, size);
+	clflush(lineBufferCopy, size);
+	asm volatile("mfence" ::: "memory");
+	asm volatile("lfence" ::: "memory");
+	start = rdtsc();
+
+	memcpy(lineBufferCopy, lineBuffer, size);
+
+	asm volatile("lfence" ::: "memory");
+	end = rdtsc();
 
         clock += (end - start);
-        printf("%" PRIu64 "\n", end - start);
+        printf("Second: %" PRIu64 "\n", end - start);
     }
     free(lineBufferCopy);
     free(lineBuffer);

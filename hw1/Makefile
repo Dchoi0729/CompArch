@@ -10,7 +10,7 @@ test.o:
 
 .PHONY: clean
 clean:
-	rm -f *.o *.a a.out core test
+	rm -f *.o *.a a.out core test *.png
 
 .PHONY: all
 all: clean test
